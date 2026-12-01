@@ -1,0 +1,55 @@
+CloudByte differences log: local VM vs EC2 deployment
+Author: Lukas Vogelmann-Lyon
+Drafted: 2026-12-01
+
+1. DEFAULT USER
+
+Observation: The default login user on EC2 is ec2-user, with home directory
+/home/ec2-user. On the local VM the equivalent was vagrant (/vagrant) on
+Vagrant, or your Mac username on Lima.
+
+Implication: Every absolute path in the cron entries now begins /home/ec2-user/...
+instead of /vagrant/... or /host/.... Any script or scheduled job that hard-coded
+the old mount path has to be re-pathed for the host it runs on. The onboarded users
+(alice, bob, and the rest) are unaffected, because onboard-user.sh creates them
+independently of whoever the default login user happens to be.
+
+2. HOME DIRECTORY
+
+Observation: Running `pwd` on EC2 resolves to /home/ec2-user, whereas on the
+local Vagrant VM it resolved to /vagrant (or the project synced folder if
+launched from there).
+
+Implication: Any script or cron entry referencing /vagrant/... or `$HOME`
+now points under /home/ec2-user/... and must be updated if hard-coded, while
+managed service/onboarded user home paths under /home/... remain untouched.
+
+3. NO SHARED MOUNT
+
+Observation: `df -h` on EC2 shows standard block storage mounts without the
+VirtualBox/Vagrant shared folder mount (such as /vagrant) present on the local
+VM.
+
+Implication: Instead of live file syncing from the local machine via a shared
+mount, files reached EC2 via explicit transfer such as `scp` (or repository
+pull), meaning edits made locally are not automatically reflected on EC2 until
+copied over.
+
+4. TIME ZONE
+
+Observation: `timedatectl` on EC2 defaults to UTC, whereas the local VM
+typically matches the host's local time zone (such as Europe/Berlin).
+
+Implication: A cron schedule like `0 2 * * *` now runs at 02:00 UTC rather than
+02:00 local time, shifting the job window relative to local working hours and
+off-peak local traffic.
+
+5. CRONIE DEFAULT STATE
+
+Observation: Checking `dnf list installed cronie` highlights whether `cronie` is
+preinstalled or absent on the base image, in contrast to the local VM where
+cron scheduling may already have been present or configured earlier.
+
+Implication: Cloud images are minimal by default, so you cannot assume
+packages like `cronie` or active daemons are installed out of the box and must
+explicitly install, enable, and verify them on fresh instances.
