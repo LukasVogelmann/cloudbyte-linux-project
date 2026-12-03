@@ -1,7 +1,7 @@
 #!/bin/bash
 # analysis-logs.sh: CloudByte Solutions log analysis script
 # Author: Lukas Vogelmann-Lyon
-# Created: 2026/11/27
+# Created: 2026-11-27
 # Purpose: Analyze logs for CloudByte Solutions and write a report to /logs/reports
 # Usage: sudo bash analysis-logs.sh
 

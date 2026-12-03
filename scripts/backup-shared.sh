@@ -1,7 +1,7 @@
 #!/bin/bash
 # backup-shared.sh: CloudByte Solutions /shared backup automation
 # Author: Lukas Vogelmann-Lyon
-# Created: 2026/11/27
+# Created: 2026-11-27
 # Purpose: Archive /shared (excluding /shared/backups itself) into a
 #          date-stamped .tar.gz under /shared/backups/.
 # Usage: sudo bash backup-shared.sh
