@@ -1,5 +1,7 @@
 #!/bin/bash
-# verify-backup.sh: CloudByte Section 4 self-check
+# verify-backup.sh: CloudByte Solutions backup verification script
+# Purpose: Check the backup directory, both backup scripts and their cron jobs
+# Usage: bash verify-backup.sh
 
 # Adjust these two lines if your layout differs.
 # Vagrant default:

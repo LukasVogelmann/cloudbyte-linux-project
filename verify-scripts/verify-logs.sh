@@ -1,9 +1,7 @@
 #!/bin/bash
-# verify-logs.sh: CloudByte Section 7 self-check (runs on EC2).
-# Purpose: Test the log-analysis deliverables: both scripts present and
-#          runnable, a generated log carrying every severity, a report with all
-#          three sections, and the hourly cron entry.
-# Usage:   bash verify-logs.sh
+# verify-logs.sh: CloudByte Solutions log analysis verification script
+# Purpose: Check the log scripts, the generated log, the report and the cron job
+# Usage: bash verify-logs.sh   (run log-generator.sh and analyse-logs.sh first)
 
 REPO_DIR="${REPO_DIR:-$HOME/cloud-course/linux-project}"
 LOG=/logs/cloudbyte-app.log
@@ -50,8 +48,8 @@ check "sudo crontab -l 2>/dev/null | grep analyse-logs.sh | grep -q /home/ec2-us
       "analysis cron uses an EC2-absolute path"
 
 # --- Self-check ---------------------------------------------------------
-check "test -f \"$REPO_DIR/verify-logs.sh\"" \
-      "verify-logs.sh exists at repo root (self-check)"
+check "test -f \"$REPO_DIR/verify-scripts/verify-logs.sh\"" \
+      "verify-logs.sh exists in verify-scripts (self-check)"
 
 echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="

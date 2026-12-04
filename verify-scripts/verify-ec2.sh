@@ -1,8 +1,7 @@
 #!/bin/bash
-# verify-ec2.sh: CloudByte Section 6 self-check (runs on EC2)
-# Purpose: Test every Section 6 deliverable on the EC2 instance:
-#          users, groups, directories, docs, scripts, cron, differences-log.
-# Usage:   bash verify-ec2.sh
+# verify-ec2.sh: CloudByte Solutions EC2 deployment verification script
+# Purpose: Check users, groups, directories, docs, scripts and cron jobs on EC2
+# Usage: bash verify-ec2.sh
 
 # REPO_DIR is the symmetric path used on both host and EC2.
 # Override the default by exporting REPO_DIR before running.

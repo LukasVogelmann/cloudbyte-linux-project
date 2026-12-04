@@ -1,9 +1,7 @@
 #!/bin/bash
-# verify-health.sh: CloudByte Section 8 self-check (runs on EC2).
-# Purpose: Test the system-health deliverables: the script is present and
-#          runnable, a report exists carrying every section plus ALERTS, the
-#          archive directory exists, and the */2 cron entry is in place.
-# Usage:   bash verify-health.sh   (run system-health.sh at least once first)
+# verify-health.sh: CloudByte Solutions system health verification script
+# Purpose: Check the health script, its reports and archive, and its cron job
+# Usage: bash verify-health.sh   (run system-health.sh at least once first)
 
 REPO_DIR="${REPO_DIR:-$HOME/cloud-course/linux-project}"
 REPORT_DIR=/logs/health-reports
@@ -50,8 +48,8 @@ check "sudo crontab -l 2>/dev/null | grep system-health.sh | grep -q /home/ec2-u
       "health cron uses an EC2-absolute path"
 
 # --- Self-check ---------------------------------------------------------
-check "test -f \"$REPO_DIR/verify-health.sh\"" \
-      "verify-health.sh exists at repo root (self-check)"
+check "test -f \"$REPO_DIR/verify-scripts/verify-health.sh\"" \
+      "verify-health.sh exists in verify-scripts (self-check)"
 
 echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="

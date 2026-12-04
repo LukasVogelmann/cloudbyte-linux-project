@@ -2,8 +2,8 @@
 # clean-backups.sh: CloudByte Solutions backup cleanup script
 # Author: Lukas Vogelmann-Lyon
 # Created: 2026-11-27
-# Purpose: Remove old backup archives from /shared/backups, keeping only the most recent 7.
-# Usage: sudo bash clean-backups.sh
+# Purpose: Delete backup archives older than 7 days from /shared/backups
+# Usage: sudo bash clean-backups.sh [--preview]
 
 set -eo pipefail
 

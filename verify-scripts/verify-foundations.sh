@@ -1,5 +1,7 @@
 #!/bin/bash
-# verify-foundations.sh: CloudByte Server Foundations self-check
+# verify-foundations.sh: CloudByte Solutions server foundations verification script
+# Purpose: Check the groups, users, directories and setup log
+# Usage: bash verify-foundations.sh
 
 # Resolve the script's own directory so repo-relative checks (like the
 # setup log on the host) work no matter where the script is invoked from.

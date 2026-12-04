@@ -1,11 +1,10 @@
 #!/bin/bash
-# system-health.sh: snapshot CloudByte server health into a timestamped report.
-# Author:  Lukas Vogelmann-Lyon
+# system-health.sh: CloudByte Solutions system health script
+# Author: Lukas Vogelmann-Lyon
 # Created: 2026-12-03
-# Purpose: Capture uptime/load, memory, disk, the top processes, service status,
-#          and logged-in users; format with printf; write to /logs/health-reports/
-#          and print it. (Alerts and archiving added in later steps.)
-# Usage:   sudo bash system-health.sh
+# Purpose: Write a server health report with alerts to /logs/health-reports
+#          and archive reports older than a week
+# Usage: sudo bash system-health.sh
 
 set -eo pipefail
 

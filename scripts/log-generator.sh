@@ -1,10 +1,10 @@
 #!/bin/bash
-# log-generator.sh: simulate a CloudByte application log with severity levels.
-# Author:  Lukas Vogelmann-Lyon
+# log-generator.sh: CloudByte Solutions log generation script
+# Author: Lukas Vogelmann-Lyon
 # Created: 2026-12-02
 # Purpose: Append COUNT synthetic timestamped lines to /logs/cloudbyte-app.log,
-#          spread across the last 24 hours, for analyse-logs.sh to summarise.
-# Usage:   sudo bash log-generator.sh [count]   (count defaults to 200)
+#          spread across the last 24 hours, for analyse-logs.sh to summarise
+# Usage: sudo bash log-generator.sh [count]   (count defaults to 200)
 
 set -eo pipefail
 

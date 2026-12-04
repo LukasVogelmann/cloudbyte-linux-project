@@ -1,5 +1,7 @@
 #!/bin/bash
-# verify-permissions.sh: CloudByte Section 2 self-check
+# verify-permissions.sh: CloudByte Solutions permissions verification script
+# Purpose: Check team folder ownership, setgid and the shared dropbox
+# Usage: bash verify-permissions.sh
 
 PASS=0
 FAIL=0

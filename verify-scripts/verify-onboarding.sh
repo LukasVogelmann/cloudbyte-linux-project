@@ -1,5 +1,7 @@
 #!/bin/bash
-# verify-onboarding.sh: CloudByte Section 3 self-check
+# verify-onboarding.sh: CloudByte Solutions onboarding verification script
+# Purpose: Check the onboarding script and the accounts it creates from the CSV
+# Usage: bash verify-onboarding.sh
 
 # Adjust these two lines if your layout differs.
 # Vagrant default:
