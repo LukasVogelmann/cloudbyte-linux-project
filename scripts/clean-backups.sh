@@ -28,18 +28,18 @@ while [ $# -gt 0 ]; do
             ;;
         -h|--help)
             cat <<'EOF'
-cleanup-backups.sh: delete backup archives older than 7 days
+clean-backups.sh: delete backup archives older than 7 days
 
 Usage:
-  sudo bash cleanup-backups.sh           Delete archives older than 7 days
-  sudo bash cleanup-backups.sh --preview List what would be deleted, do not delete
+  sudo bash clean-backups.sh           Delete archives older than 7 days
+  sudo bash clean-backups.sh --preview List what would be deleted, do not delete
 
 EOF
             exit 0
             ;;
         *)
             echo "Error: unknown argument '$1'"
-            echo "Hint: sudo bash cleanup-backups.sh --help"
+            echo "Hint: sudo bash clean-backups.sh --help"
             exit 2
             ;;
     esac

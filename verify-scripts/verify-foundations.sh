@@ -58,7 +58,7 @@ dir_check /shared/operations   operations  "770 2770"
 dir_check /shared/company-docs admins      "775 2775"
 dir_check /logs/reports        admins      "775 2775"
 
-check "test -s \"$SCRIPT_DIR/docs/server-setup-log.txt\"" \
+check "test -s \"$SCRIPT_DIR/../docs/server-setup-log.txt\"" \
       "Setup log exists in host repo and is non-empty"
 
 echo ""

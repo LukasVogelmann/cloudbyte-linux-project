@@ -1,18 +1,55 @@
 # CloudByte Solutions: Linux SysAdmin Project
 
-A Linux system administration project, built first on a local VM
-and later deployed to AWS EC2. The scenario is CloudByte Solutions, a
-fictional 12-person startup that needs a properly configured multi-user
-Linux server: user accounts, group-based file access, automated backups,
-log analysis, and system health reporting.
+A multi-user Linux server for a fictional 12-person startup, built on a local
+Amazon Linux 2023 VM and then redeployed to AWS EC2. Bash scripts and cron
+handle the routine admin work.
 
-## Section 1: Server Foundations
+- **Access control:** 12 users in 4 groups, with team folders protected by
+  setgid and a shared dropbox protected by the sticky bit
+- **User onboarding:** one script creates accounts interactively or from a CSV,
+  with a dry-run mode
+- **Backups:** nightly archives of `/shared`, with weekly cleanup of old ones
+- **Monitoring:** hourly log analysis, plus health reports every two hours that
+  flag high disk usage, zombie processes and stopped services
+- **Testing:** 7 verification scripts that check the setup and report pass or fail
 
-Built the core of the server: four groups (`engineering`, `marketing`,
-`operations`, `admins`), twelve user accounts, and a directory tree under
-`/shared` with group-based access control.
+**Built with:** Bash, cron, Amazon Linux 2023, AWS EC2, Vagrant
 
-### Groups and users
+## Project Structure
+
+```text
+linux-project/
+├── data/
+│   ├── cloudbyte-users.csv         # The 12 CloudByte staff accounts
+│   └── new-hires.csv               # Sample users for testing onboarding
+├── docs/
+│   ├── differences-log.txt         # Local VM vs EC2 differences
+│   ├── permissions-test-report.md  # Permission tests: expected vs observed
+│   ├── server-handbook.md          # Server reference guide
+│   └── server-setup-log.txt        # Record of the initial server setup
+├── scripts/
+│   ├── analyse-logs.sh             # Summarises the app log into a report
+│   ├── backup-shared.sh            # Archives /shared to a dated .tar.gz
+│   ├── clean-backups.sh            # Deletes backups older than 7 days
+│   ├── log-generator.sh            # Generates a synthetic app log
+│   ├── onboard-user.sh             # Creates users interactively or from a CSV
+│   └── system-health.sh            # Reports server health and raises alerts
+├── verify-scripts/                 # Pass/fail checks
+│   ├── verify-backup.sh            # Backup scripts, archives and cron jobs
+│   ├── verify-ec2.sh               # Full EC2 deployment
+│   ├── verify-foundations.sh       # Groups, users and directories
+│   ├── verify-health.sh            # Health reports and cron job
+│   ├── verify-logs.sh              # Log generation, analysis and cron job
+│   ├── verify-onboarding.sh        # Onboarding script and sample CSV
+│   └── verify-permissions.sh       # Team folders, setgid and dropbox
+├── README.md                       # Project overview
+└── Vagrantfile                     # Local VM configuration
+```
+
+## Users and shared storage
+
+Each team has a private folder that only its members can open. Kate and Leo
+are also in `admins`, which manages the company docs, reports and dropbox.
 
 | Group | Members |
 |---|---|
@@ -21,125 +58,69 @@ Built the core of the server: four groups (`engineering`, `marketing`,
 | `operations` | henry, iris, jack, kate, leo |
 | `admins` | kate, leo |
 
-### Directory structure
-
-| Path | Group | Mode |
-|---|---|---|
-| `/shared/engineering` | engineering | `770` |
-| `/shared/marketing` | marketing | `770` |
-| `/shared/operations` | operations | `770` |
-| `/shared/company-docs` | admins | `775` |
-| `/logs/reports` | admins | `775` |
-
-### Verification
-
-`verify-foundations.sh` checks the groups, users, directories and setup
-log in one go. Run it on the VM with:
-    bash /vagrant/verify-foundations.sh
-
-## Section 2: File Management and Permissions
-
-Hardened the team folders and added a shared dropbox. Setgid makes team
-ownership reliable; the sticky bit makes the dropbox tamper-resistant.
-A permissions test report records what was attempted and what happened.
-
-### Updated directory modes
-
-| Path | Owner:Group | Mode | What's special |
+| Path | Group | Mode | Effect |
 |---|---|---|---|
-| `/shared/engineering` | `root:engineering` | `2770` | setgid set |
-| `/shared/marketing` | `root:marketing` | `2770` | setgid set |
-| `/shared/operations` | `root:operations` | `2770` | setgid set |
-| `/shared/dropbox` | `root:admins` | `1773` | sticky bit; others can write but not list |
+| `/shared/<team>` | the team | `2770` | Team only; new files inherit the team's group |
+| `/shared/dropbox` | `admins` | `1773` | Staff can submit files, but not list the folder or delete each other's |
+| `/shared/company-docs` | `admins` | `775` | Everyone reads, admins write |
+| `/shared/backups` | `admins` | `2770` | Admins only |
+| `/logs/reports` | `admins` | `775` | Everyone reads, admins write |
 
-### Verification
+I tested these rules as different users and recorded the results in the
+[permissions report](docs/permissions-test-report.md). It also documents one
+gap: a user who knows a dropbox file's exact name can still read it.
 
-`verify-permissions.sh` checks the team folders, the dropbox, the sample
-files, and setgid propagation. Run it on the VM with:
-    bash /vagrant/verify-permissions.sh
+## User onboarding
 
+`onboard-user.sh` creates an account, adds it to a team and forces a password
+change at first login. It prompts for one user or reads a whole CSV:
 
-## Section 3: User Onboarding Automation
+```bash
+sudo bash scripts/onboard-user.sh --csv data/new-hires.csv --dry-run
+```
 
-Replaced Section 1's manual user-creation work with a single script,
-`scripts/onboard-user.sh`, that takes either an interactive prompt or a
-CSV of new hires. Strict mode catches failures early, a `create_user`
-function carries the four mutating commands, and `--dry-run` lets the
-script be exercised without touching real accounts.
+Existing users are skipped, so the same CSV can be run again safely. A row with
+an unknown group is reported without stopping the rest.
 
-### Script flags
+## Backups
 
-| Flag             | Purpose                                                   |
-|------------------|-----------------------------------------------------------|
-| `--csv PATH`     | Read users from a CSV (`username,group,fullname`)         |
-| `--dry-run`      | Print intended actions without creating anything          |
-| `-h`, `--help`   | Print the Usage block from the script header              |
+`backup-shared.sh` archives `/shared` every night at 02:00. If a run fails or is
+interrupted, it removes the incomplete archive so it can't be mistaken for a
+good backup. `clean-backups.sh` runs on Sundays and deletes archives older than
+7 days; `--preview` lists them without deleting anything.
 
-A sample CSV ships at `data/new-hires.csv` for repeat runs and
-idempotency checks.
+## Log analysis
 
-### Verification
+`analyse-logs.sh` runs hourly and reports the number of entries per severity,
+the busiest hour and every critical error. The server has no real application,
+so `log-generator.sh` creates the log data to analyse.
 
-`verify-onboarding.sh` walks the script and the CSV end-to-end and
-prints a ✅ or ❌ for each requirement. Run it on the VM with:
-    bash /vagrant/verify-onboarding.sh
+## Health monitoring
 
-## Section 4: Backup Automation
+`system-health.sh` runs every two hours and records load, memory, disk, top
+processes, services and logged-in users. It adds an alert to the report if disk
+usage passes 80%, a zombie process appears, or `crond` or `sshd` is down.
+Reports older than a week are archived.
 
-Built two scheduled scripts to keep the team folders backed up.
-`scripts/backup-shared.sh` archives the whole `/shared` tree (excluding the
-backup directory itself) into a date-stamped `.tar.gz` under
-`/shared/backups`, with a `trap` that removes a partial archive if the
-script is interrupted mid-run. `scripts/cleanup-backups.sh` prunes archives
-older than seven days, with a `--preview` flag that lists what would go
-without deleting anything. Root cron drives both.
+## Moving to AWS EC2
 
-### Schedule
+I rebuilt the server on a `t3.micro` instance, including all the users, groups
+and shared folders. The move changed a few things:
 
-| Script                       | Schedule    | Log file                         |
-|------------------------------|-------------|----------------------------------|
-| `scripts/backup-shared.sh`   | `0 2 * * *` | `/var/log/cloudbyte-backup.log`  |
-| `scripts/clean-backups.sh` | `0 3 * * 0` | `/var/log/cloudbyte-cleanup.log` |
+- **Files:** there is no shared folder as on the VM, so I copied them with `scp`
+- **Cron:** jobs needed new absolute paths under `/home/ec2-user`
+- **Time zone:** EC2 uses UTC, so the 02:00 backup no longer runs at 02:00 local time
 
-### Verification
+The full comparison is in the [differences log](docs/differences-log.txt).
 
-`verify-backup.sh` walks the backup directory, both scripts, and the
-crontab in one go and prints a ✅ or ❌ for each requirement. Run it on
-the VM with:
-    bash /vagrant/verify-backup.sh
+## Verification
 
-## Section 5: Catchup and Polish
+Each script in `verify-scripts/` prints a pass or fail for every check:
 
-Added a server handbook and revisited all the steps taken sofar.
+```bash
+# On the local VM
+bash /vagrant/verify-scripts/verify-permissions.sh
 
-## Section 6: EC2 Deployment
-
-Deployed the CloudByte server to a t3.micro Amazon Linux 2023 EC2 instance.
-Rebuilt the four groups, the twelve users (kate and leo dual-grouped into
-`admins`), and the full `/shared/` tree from scratch on the new host. Sent the
-two existing docs and the three scripts across with `scp`, re-established the
-backup and cleanup cron pipeline with EC2-absolute paths, and wrote a reflective
-`differences-log.txt` recording what changed between the local VM and the cloud.
-
-Files added this section:
-- `verify-ec2.sh`: runs on EC2, checks the whole deployment from scratch.
-- `data/cloudbyte-users.csv`: the twelve-staffer production roster.
-- `docs/differences-log.txt`: local-VM-versus-EC2 reflection.
-
-## Section 7: Log Analysis Tools
-
-Built two log-analysis scripts on the EC2 server. `log-generator.sh` fabricates a
-synthetic application log at `/logs/cloudbyte-app.log` with weighted severity
-levels spread across the day. `analyse-logs.sh` summarises it into a timestamped
-report under `/logs/reports/`: counts by severity, the busiest hour, and every
-CRITICAL entry, using a `sort | uniq -c | sort -rn` pipeline. Scheduled the
-analysis hourly via cron, and added `verify-logs.sh` to check the lot.
-
-## Section 8: System Health Dashboard
-
-Built system-health.sh on the EC2 server. It snapshots uptime/load, memory,
-disk, the top processes by CPU, the status of crond and sshd, and logged-in
-users into a printf-formatted, timestamped report under /logs/health-reports/.
-It raises basic alerts (disk over 80%, zombie processes, a monitored service
-down) and archives reports older than a week. Scheduled every 2 hours via cron,
-and added verify-health.sh to check the lot.
+# On EC2, from the project folder
+bash verify-scripts/verify-ec2.sh
+```

@@ -102,8 +102,8 @@ check "test -f \"$REPO_DIR/data/cloudbyte-users.csv\" && \
       "data/cloudbyte-users.csv has at least 12 data rows"
 
 # --- verify-ec2.sh self-check -------------------------------------------
-check "test -f \"$REPO_DIR/verify-ec2.sh\"" \
-      "verify-ec2.sh exists at repo root (self-check)"
+check "test -f \"$REPO_DIR/verify-scripts/verify-ec2.sh\"" \
+      "verify-ec2.sh exists in verify-scripts (self-check)"
 
 # --- Cron entries -------------------------------------------------------
 check "sudo crontab -l 2>/dev/null | grep -q backup-shared.sh" \

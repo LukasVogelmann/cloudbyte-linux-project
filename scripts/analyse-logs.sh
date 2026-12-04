@@ -1,15 +1,15 @@
 #!/bin/bash
-# analysis-logs.sh: CloudByte Solutions log analysis script
+# analyse-logs.sh: CloudByte Solutions log analysis script
 # Author: Lukas Vogelmann-Lyon
 # Created: 2026-11-27
 # Purpose: Analyze logs for CloudByte Solutions and write a report to /logs/reports
-# Usage: sudo bash analysis-logs.sh
+# Usage: sudo bash analyse-logs.sh
 
 set -eo pipefail
 
 # --- Sudo guard -----------------------------------------------------------
 if [ "$EUID" -ne 0 ]; then
-    echo "Error: analysis-logs.sh must be run as root."
+    echo "Error: analyse-logs.sh must be run as root."
     echo "Hint: sudo bash $0"
     exit 1
 fi
@@ -39,4 +39,4 @@ awk '{ print $2 }' "$SOURCE" | cut -c1-2 | sort | uniq -c | sort -rn | head -1
 # --- Critical errors analysis --------------------------------------------
 echo "Analyzing critical errors ..."
 grep "\[CRITICAL\]" "$SOURCE" || echo "No critical errors found."
-} | tee "$REPORT_DIR/log-analysis-$(date +%F).txt"
+} | tee "$REPORT_DIR/log-analysis-$(date +%F-%H%M%S).txt"
